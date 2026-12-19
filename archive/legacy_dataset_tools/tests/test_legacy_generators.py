@@ -39,6 +39,13 @@ def test_renamer_plan_rejects_existing_destination(tmp_path):
         renamer.build_rename_plan(tmp_path, 1, 1, 10)
 
 
+def test_renamer_plan_rejects_overlapping_ranges(tmp_path):
+    (tmp_path / "p1.html").touch()
+    (tmp_path / "p2.html").touch()
+    with pytest.raises(ValueError, match="must not overlap"):
+        renamer.build_rename_plan(tmp_path, 1, 2, 1)
+
+
 def test_custom_workbook_writes_sequential_urls(tmp_path):
     output = tmp_path / "custom.xls"
     urls = custom.create_workbook(output, "http://127.0.0.1:8000", 3)
