@@ -17,7 +17,17 @@ def validate_url(url: str) -> str:
 
     normalized = url.strip()
     parsed = urlparse(normalized)
-    if parsed.scheme not in {"http", "https"} or not parsed.netloc or not parsed.hostname:
+    try:
+        parsed.port  # Accessing this also validates that a supplied port is numeric and in range.
+    except ValueError as error:
+        raise ValueError(f"Invalid document URL: {url!r}") from error
+
+    if (
+        any(character.isspace() for character in normalized)
+        or parsed.scheme not in {"http", "https"}
+        or not parsed.netloc
+        or not parsed.hostname
+    ):
         raise ValueError(f"Invalid document URL: {url!r}")
 
     return normalized
