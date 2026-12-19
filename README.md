@@ -1,5 +1,7 @@
 # Near-Duplicate Web Document Detection
 
+**GitHub repository name:** `near-duplicate-web-document-detection`
+
 A research project comparing two approaches to identifying duplicate and near-duplicate web documents. The repository contains the NDD-1 and NDD-3 implementations, their stemmed and unstemmed experiment variants, datasets, notebooks, historical outputs, and supporting local web-document utilities.
 
 ## Research scope
