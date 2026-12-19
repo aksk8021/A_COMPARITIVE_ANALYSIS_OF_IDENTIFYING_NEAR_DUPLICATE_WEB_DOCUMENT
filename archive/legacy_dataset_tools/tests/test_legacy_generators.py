@@ -6,22 +6,21 @@ import pytest
 import xlrd
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE_ROOT = Path(__file__).resolve().parents[2]
 
 
 def load_script(relative_path, module_name):
-    path = ROOT / relative_path
+    path = ARCHIVE_ROOT / relative_path
     spec = importlib.util.spec_from_file_location(module_name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-renamer = load_script("../dataset_utilities/rename_document_pages.py", "legacy_renamer")
-custom = load_script("generate_custom_workbook.py", "legacy_custom_workbook")
-flask_generator = load_script("generate_legacy_flask_routes.py", "legacy_flask_generator")
-dataset_generator = load_script("generate_dataset_workbooks.py", "legacy_dataset_generator")
-
+renamer = load_script("dataset_utilities/rename_document_pages.py", "legacy_renamer")
+custom = load_script("legacy_dataset_tools/dataset_generation/generate_custom_workbook.py", "legacy_custom_workbook")
+flask_generator = load_script("legacy_dataset_tools/dataset_generation/generate_legacy_flask_routes.py", "legacy_flask_generator")
+dataset_generator = load_script("legacy_dataset_tools/dataset_generation/generate_dataset_workbooks.py", "legacy_dataset_generator")
 
 def test_renamer_plan_maps_pages_and_requires_all_sources(tmp_path):
     for page in (1, 2):
