@@ -81,16 +81,17 @@ def load_urls(excel_path: Path) -> list[str]:
     if "links" not in dataframe.columns:
         raise ValueError("The Excel file must contain a 'links' column.")
 
-    raw_urls = dataframe["links"].dropna().tolist()
-    if not raw_urls:
-        raise ValueError("No document URLs were found in the 'links' column.")
-
     urls: list[str] = []
-    for row_number, raw_url in enumerate(raw_urls, start=2):
+    for row_number, raw_url in enumerate(dataframe["links"].tolist(), start=2):
+        if pd.isna(raw_url):
+            continue
         try:
             urls.append(validate_url(str(raw_url)))
         except ValueError as error:
             raise ValueError(f"Invalid URL in Excel row {row_number}: {error}") from error
+
+    if not urls:
+        raise ValueError("No document URLs were found in the 'links' column.")
     return urls
 
 def load_english_stopwords() -> frozenset[str]:
@@ -193,6 +194,20 @@ def compute_pair_ssm(
             raise ValueError(
                 f"Term count must be positive for word {entry.word!r}, got {entry.count}."
             )
+
+    # Empty extracted documents have no term contributions. Preserve the
+    # historical zero-sum behavior instead of failing during pair comparison.
+    if not terms_1 and not terms_2:
+        ssm = 0.0
+        return PairSSMResult(
+            doc_1=doc_1,
+            doc_2=doc_2,
+            ssm=ssm,
+            classification="NDD" if ssm < threshold else "UNIQUE",
+            sdc_terms=(),
+            sdt1_terms=(),
+            sdt2_terms=(),
+        )
 
     terms_2_by_word = {entry.word: entry for entry in terms_2}
     matched_words: set[str] = set()
