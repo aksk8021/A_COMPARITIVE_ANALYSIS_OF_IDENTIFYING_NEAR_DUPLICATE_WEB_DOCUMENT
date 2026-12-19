@@ -80,16 +80,17 @@ def load_urls(excel_path: Path) -> list[str]:
     if "links" not in dataframe.columns:
         raise ValueError("The Excel file must contain a 'links' column.")
 
-    raw_urls = dataframe["links"].dropna().tolist()
-    if not raw_urls:
-        raise ValueError("No document URLs were found in the 'links' column.")
-
     urls: list[str] = []
-    for row_number, raw_url in enumerate(raw_urls, start=2):
+    for row_number, raw_url in enumerate(dataframe["links"].tolist(), start=2):
+        if pd.isna(raw_url):
+            continue
         try:
             urls.append(validate_url(str(raw_url)))
         except ValueError as error:
             raise ValueError(f"Invalid URL in Excel row {row_number}: {error}") from error
+
+    if not urls:
+        raise ValueError("No document URLs were found in the 'links' column.")
 
     return urls
 
@@ -196,8 +197,10 @@ def compute_similarity_percentage(
     to a set only for fast membership lookup.
     """
     total_tokens = len(hashes_1) + len(hashes_2)
+    # With no extracted tokens on either side there is no shared evidence.
+    # Return zero overlap so one empty page does not abort all pair comparisons.
     if total_tokens == 0:
-        raise ValueError("Cannot compute NDD-3 similarity for two empty documents.")
+        return 0.0
 
     lookup = hashes_2_set if hashes_2_set is not None else frozenset(hashes_2)
     matches = sum(1 for item in hashes_1 if item in lookup)
