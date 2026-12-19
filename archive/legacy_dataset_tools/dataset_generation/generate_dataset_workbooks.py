@@ -14,6 +14,21 @@ from urllib.parse import urlparse
 from xlwt import Workbook
 
 
+def validate_base_url(value: str) -> str:
+    if value != value.strip() or any(character.isspace() for character in value):
+        raise ValueError("Base URL must not contain whitespace.")
+    parsed = urlparse(value)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        raise ValueError("Base URL must be a valid HTTP or HTTPS URL with a hostname.")
+    try:
+        parsed.port
+    except ValueError as error:
+        raise ValueError("Base URL contains an invalid port.") from error
+    if parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise ValueError("Base URL must not contain credentials, a query, or a fragment.")
+    return value.rstrip("/")
+
+
 def parse_config(config_path: Path):
     configurations = []
     for line_number, raw_line in enumerate(
@@ -26,25 +41,34 @@ def parse_config(config_path: Path):
             raise ValueError(
                 f"Line {line_number}: expected 4 or 6 fields, found {len(fields)}."
             )
+
         name = fields[0]
+        if name in {".", ".."} or "/" in name or "\\" in name:
+            raise ValueError(f"Line {line_number}: dataset name must be a filename, not a path.")
         try:
             mode, start, end = map(int, fields[1:4])
             extra_range = tuple(map(int, fields[4:6])) if len(fields) == 6 else None
         except ValueError as error:
-            raise ValueError(f"Line {line_number}: page range and mode must be integers.") from error
+            raise ValueError(
+                f"Line {line_number}: mode and page ranges must be integers."
+            ) from error
 
         if mode not in {0, 1}:
             raise ValueError(f"Line {line_number}: mode must be 0 or 1.")
         if (mode == 0 and len(fields) != 4) or (mode == 1 and len(fields) != 6):
-            raise ValueError(f"Line {line_number}: mode {mode} requires "
-                             f"{4 if mode == 0 else 6} fields.")
+            expected = 4 if mode == 0 else 6
+            raise ValueError(f"Line {line_number}: mode {mode} requires {expected} fields.")
         if start <= 0 or end <= start:
             raise ValueError(f"Line {line_number}: primary range must satisfy 1 <= start < end.")
         if extra_range and (extra_range[0] <= 0 or extra_range[1] <= extra_range[0]):
             raise ValueError(f"Line {line_number}: extra range must satisfy 1 <= start < end.")
         configurations.append((name, start, end, extra_range))
+
     if not configurations:
         raise ValueError(f"No dataset configurations found in {config_path}.")
+    names = [configuration[0] for configuration in configurations]
+    if len(names) != len(set(names)):
+        raise ValueError("Dataset configuration contains duplicate output names.")
     return configurations
 
 
@@ -58,7 +82,9 @@ def generate_urls(configuration, base_url: str):
 
 def write_workbook(path: Path, urls: list[str], overwrite: bool = False):
     if path.exists() and not overwrite:
-        raise FileExistsError(f"Output already exists: {path}. Use --overwrite to replace it.")
+        raise FileExistsError(
+            f"Output already exists: {path}. Use --overwrite to replace it."
+        )
     path.parent.mkdir(parents=True, exist_ok=True)
     workbook = Workbook()
     sheet = workbook.add_sheet("sheet1")
@@ -81,21 +107,22 @@ def parse_args():
 
 def main():
     args = parse_args()
-    parsed = urlparse(args.base_url)
-    if (args.base_url != args.base_url.strip()
-            or any(character.isspace() for character in args.base_url)
-            or parsed.scheme not in {"http", "https"} or not parsed.hostname):
-        raise SystemExit("--base-url must be a valid HTTP or HTTPS URL without whitespace.")
     try:
-        parsed.port
-    except ValueError as error:
-        raise SystemExit("--base-url contains an invalid port.") from error
-
-    try:
+        base_url = validate_base_url(args.base_url)
         configurations = parse_config(args.config)
-        for configuration in configurations:
-            name, urls = generate_urls(configuration, args.base_url.rstrip("/"))
-            output = args.output_dir / f"{name}.xls"
+        outputs = [
+            (args.output_dir / f"{name}.xls", generate_urls(config, base_url)[1])
+            for config in configurations
+            for name in [config[0]]
+        ]
+        if not args.overwrite:
+            existing = [path for path, _ in outputs if path.exists()]
+            if existing:
+                raise FileExistsError(
+                    "Existing output file(s): " + ", ".join(map(str, existing))
+                    + ". Use --overwrite to replace them."
+                )
+        for output, urls in outputs:
             write_workbook(output, urls, args.overwrite)
             print(f"Created {output}: {len(urls)} URL(s).")
     except (ValueError, FileNotFoundError, FileExistsError, OSError) as error:
