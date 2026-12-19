@@ -1,374 +1,197 @@
-# Comparative Analysis of Identifying Near-Duplicate Web Documents
+# Near-Duplicate Web Document Detection
 
-## Overview
+A research project comparing two approaches to identifying duplicate and near-duplicate web documents. The repository contains the NDD-1 and NDD-3 implementations, their stemmed and unstemmed experiment variants, datasets, notebooks, historical outputs, and supporting local web-document utilities.
 
-This repository contains a research project focused on identifying near-duplicate web documents using different document similarity detection approaches.
+## Research scope
 
-The project implements and compares two research-based Near-Duplicate Detection (NDD) algorithms:
+The project compares two approaches described in the research literature:
 
-- **NDD-1:** Based on the research paper *A Novel and Efficient Approach for Near Duplicate Page Detection in Web Crawling* (2009).
-- **NDD-3:** Based on the research paper *A Near-Duplicate Detection Algorithm to Facilitate Document Clustering* (2014).
+- **NDD-1** — based on *A Novel and Efficient Approach for Near Duplicate Page Detection in Web Crawling*.
+- **NDD-3** — based on *A Near-Duplicate Detection Algorithm to Facilitate Document Clustering*.
 
-The experiments evaluate both algorithms using stemmed and unstemmed document representations to understand how text preprocessing affects near-duplicate detection.
+Both approaches are explored with stemmed and unstemmed text variants. The experiments use URL datasets, extract paragraph text from HTML pages, preprocess the text, compare document pairs, and save result summaries and spreadsheets.
 
-The primary objective is to study the effectiveness of these approaches in identifying documents that contain substantially similar textual content, even when they are not completely identical.
+This repository preserves research implementations and historical experiment artifacts. The current code should not be interpreted as a fully validated production system.
 
-## Research Objectives
-
-The project explores the following:
-
-1. Implement two different near-duplicate detection approaches.
-2. Extract textual content from web documents.
-3. Evaluate the effect of stemming and stop-word removal on document similarity.
-4. Compare documents using their extracted textual representations.
-5. Classify document pairs as unique, suspicious, or near-duplicates.
-6. Analyze experimental results using generated spreadsheets and statistical outputs.
-
-## Algorithms
-
-### 1. NDD-1
-
-NDD-1 is based on the research paper:
-
-*A Novel and Efficient Approach for Near Duplicate Page Detection in Web Crawling.*
-
-The implementation extracts paragraph content from HTML documents and performs text preprocessing.
-
-The general processing workflow includes:
-
-1. Fetching HTML content from the document URL.
-2. Extracting text from paragraph (`<p>`) elements.
-3. Removing punctuation and unnecessary whitespace.
-4. Removing English stop words.
-5. Calculating word frequencies.
-6. Selecting the top 15 frequently occurring words.
-7. Comparing the selected words, their frequencies and their positions across document pairs.
-8. Calculating the similarity score using the SDC, SDT and SSM components implemented in the research code.
-9. Classifying document pairs using the configured SSM threshold.
-
-The repository contains separate stemmed and unstemmed implementations.
-
-### 2. NDD-3
-
-NDD-3 is based on the research paper:
-
-*A Near-Duplicate Detection Algorithm to Facilitate Document Clustering.*
-
-Unlike NDD-1, this implementation uses word representations based on hashing and compares the resulting document representations.
-
-The general workflow includes:
-
-1. Fetching HTML content from the supplied document URLs.
-2. Extracting paragraph text.
-3. Removing punctuation and stop words.
-4. Applying Porter stemming when using the stemmed implementation.
-5. Generating hash values for the processed words.
-6. Comparing the hash representations of document pairs.
-7. Calculating a similarity percentage.
-8. Classifying the document pairs based on the configured thresholds.
-
-The current implementation uses the following classification thresholds:
-
-| Similarity score | Classification |
-|---|---|
-| ≤ 60% | Unique |
-| > 60% and < 80% | Suspicious |
-| ≥ 80% | Near Duplicate (NDD) |
-
-These thresholds reflect the existing implementation and should not be interpreted as universally applicable thresholds.
-
-## Experimental Configurations
-
-Both algorithms have stemmed and unstemmed implementations.
-
-| Algorithm | Configuration |
-|---|---|
-| NDD-1 | Stemmed |
-| NDD-1 | Unstemmed |
-| NDD-3 | Stemmed |
-| NDD-3 | Unstemmed |
-
-This allows the experimental results to be evaluated across different preprocessing configurations.
-
-## Repository Structure
+## Repository layout
 
 ```text
 .
-├── Comparative_Analysis_Identifying_NDD.pdf
+├── near_duplicate_detection/
+│   ├── ndd_1/
+│   │   ├── data/
+│   │   │   ├── datasets/       # Current NDD-1 input workbooks
+│   │   │   ├── historical/     # Earlier dataset versions and link lists
+│   │   │   └── legacy_root/    # Retained legacy dataset copy
+│   │   ├── notebooks/          # Original experiment notebooks
+│   │   ├── results/
+│   │   │   ├── confusion_matrix/
+│   │   │   └── summary/
+│   │   ├── src/                # NDD-1 Python implementations
+│   │   ├── validation/         # Dataset verification utility/notebook
+│   │   └── web_app/            # Local pages used as document inputs
+│   │
+│   └── ndd_3/
+│       ├── data/datasets/      # NDD-3 input workbooks
+│       ├── notebooks/          # Stemmed and unstemmed notebooks
+│       ├── result/             # Generated pairwise Excel outputs
+│       ├── results/
+│       │   ├── confusion_matrix/
+│       │   └── summary/
+│       └── src/                # NDD-3 Python implementations
 │
-├── Localhost/
+├── Localhost/                  # Local HTML document server and utilities
 │   ├── app.py
 │   ├── generate_url_dataset.py
 │   ├── validate_document_dataset.py
 │   ├── requirements.txt
-│   ├── verification_of_datasets.ipynb  # Historical validation notebook
-│   ├── tests/
-│   │   └── test_localhost.py
-│   └── templates/
-│       ├── root.html
-│       ├── p1.html
-│       ├── p2.html
-│       └── ... p802.html
-│
-├── NEAR_DUPLICATE_DETECTION_FINAL/
-│   ├── ndd_1/
-│   │   ├── ndd_01.py
-│   │   ├── ndd_01_stemmed.py
-│   │   ├── ndd_01_unstemmed.py
-│   │   ├── dataset_used/
-│   │   ├── results/
-│   │   └── confusion_matrix/
-│   │
-│   └── ndd_3/
-│       ├── ndd_03_stemmed.py
-│       ├── ndd_03_unstemmed.py
-│       ├── final_dataset_used/
-│       ├── final_results/
-│       ├── result/
-│       └── confusion_matrix/
-│
-├── pyvspy/
-│   ├── automated_and_dataset_writing/
-│   └── dataset/
-│
-├── renamer/
-│   └── the_renamer.py
-│
+│   ├── templates/
+│   └── tests/
+├── archive/                    # Retained legacy dataset utilities/artifacts
 ├── graph/
 │   └── graph.xlsx
-│
+├── Comparative_Analysis_Identifying_NDD.pdf
 └── README.md
 ```
 
-*Note: This is a simplified representation of the repository. Some experimental notebooks, intermediate datasets and generated result files are omitted.*
+Generated Jupyter `.ipynb_checkpoints` directories are excluded from the maintained notebook folders. The original experiment notebooks are retained.
 
-## Technology Stack
+## Algorithms
 
-The project primarily uses Python and the following libraries:
+### NDD-1
 
-| Technology | Purpose |
+NDD-1 is based on *A Novel and Efficient Approach for Near Duplicate Page Detection in Web Crawling*.
+
+The implementation extracts paragraph text from web pages, preprocesses the text, builds keyword/frequency representations, and compares document pairs using the SDC, SDT and SSM components represented in the research implementation. The repository keeps separate stemmed and unstemmed variants.
+
+Relevant source files:
+
+- `near_duplicate_detection/ndd_1/src/ndd_01.py`
+- `near_duplicate_detection/ndd_1/src/ndd_01_stemmed.py`
+- `near_duplicate_detection/ndd_1/src/ndd_01_unstemmed.py`
+
+### NDD-3
+
+NDD-3 is based on *A Near-Duplicate Detection Algorithm to Facilitate Document Clustering*.
+
+The current implementations extract paragraph text, remove punctuation and stop words, optionally apply Porter stemming, create word hash representations, and compare document pairs. The existing similarity calculation and classification boundaries are preserved as historical research behaviour.
+
+Relevant source files:
+
+- `near_duplicate_detection/ndd_3/src/ndd_03_stemmed.py`
+- `near_duplicate_detection/ndd_3/src/ndd_03_unstemmed.py`
+
+The current NDD-3 code uses these classification boundaries:
+
+| Similarity score | Existing classification |
 |---|---|
-| Python | Core implementation |
-| Flask | Local web server for serving HTML documents |
-| Requests | Retrieving document content |
-| BeautifulSoup | HTML parsing and text extraction |
-| NLTK | Stop-word removal and Porter stemming |
-| Pandas | Dataset processing and result analysis |
-| NumPy | Numerical operations |
-| xlwt | Generating Excel `.xls` result files |
-| Jupyter Notebook | Experimentation and validation |
+| ≤ 60% | Unique |
+| > 60% and < 80% | Suspicious |
+| ≥ 80% | Near duplicate |
 
-## Execution
+These are implementation-specific thresholds, not universal definitions.
 
-### Prerequisites
+**Implementation caveat:** The current stemmed and unstemmed NDD-3 scripts need a preprocessing review. In particular, the unstemmed script still applies Porter stemming when generating its hash tokens, while the stemmed script stems tokens more than once. Treat the existing outputs as historical results until this is corrected and the experiments are rerun. No scoring formula or classification threshold should be changed as part of that preprocessing correction.
 
-- Python installed.
-- Required Python dependencies installed.
-- NLTK English stop-word corpus available.
-- Experimental datasets and their expected directory structure available.
+## Data and experimental outputs
 
-Install the main dependencies:
+Datasets are stored separately under each algorithm's `data/datasets/` directory. Historical NDD-1 inputs are retained under `ndd_1/data/historical/`. Do not assume similarly named workbooks are interchangeable; some historical and current files contain different data.
 
-```bash
-pip install flask requests beautifulsoup4 nltk pandas numpy xlwt xlrd openpyxl
-```
+The repository also retains:
 
-Download the NLTK stop-word corpus:
+- NDD-1 and NDD-3 result summaries.
+- Pairwise result workbooks generated by NDD-3.
+- Historical confusion-matrix scripts, notebooks and text outputs.
+- Research notebooks used during experimentation.
 
-```python
-import nltk
-nltk.download("stopwords")
-```
+The confusion-matrix outputs should be treated as historical analysis pending validation of their ground-truth construction. A conventional confusion matrix requires independently established actual labels for the evaluated document pairs. Aggregate document counts or uniqueness percentages alone do not automatically provide pair-level ground truth.
 
-### Step 1: Start the Local Document Server
+## Local document server and validation utility
 
-Navigate to the `Localhost` directory:
+The `Localhost/` directory contains a Flask server and helper scripts for hosting and validating a local collection of HTML pages. It is separate from the NDD-1 and NDD-3 scoring implementations.
 
-```bash
-cd Localhost
-```
-
-Start the Flask application:
-
-```bash
-python app.py
-```
-
-The original application is configured to run on:
-
-```text
-http://127.0.0.1:8000
-```
-
-The server exposes the HTML documents through numbered endpoints, which are subsequently used by the detection scripts.
-
-### Step 2: Prepare the Dataset
-
-Prepare an Excel dataset containing a column named:
-
-```text
-links
-```
-
-Each row should contain a document URL accessible to the local document server.
-
-For example:
-
-| links |
-|---|
-| http://127.0.0.1:8000/p1 |
-| http://127.0.0.1:8000/p2 |
-| http://127.0.0.1:8000/p3 |
-
-### Step 3: Execute the Detection Algorithm
-
-Navigate to the corresponding algorithm directory.
-
-For example, to execute NDD-3:
-
-```bash
-cd NEAR_DUPLICATE_DETECTION_FINAL/ndd_3
-```
-
-Execute the desired implementation:
-
-```bash
-python ndd_03_stemmed.py
-```
-
-or:
-
-```bash
-python ndd_03_unstemmed.py
-```
-
-The existing scripts request the Excel dataset filename through standard input.
-
-For example:
-
-```text
-u100.xls
-```
-
-NDD-1 can be executed similarly using its corresponding stemmed or unstemmed implementation.
-
-**Important:** The original scripts rely on particular working directories and dataset locations. The commands above illustrate the execution workflow; paths may need adjustment depending on where the files are stored.
-
-## Localhost Utilities
-
-The `Localhost/` directory provides a small Flask server for hosting the 802 HTML documents used by the research scripts. It also contains utilities to generate a URL workbook and check for exact matches in extracted paragraph text.
-
-### Install dependencies
-
-From the repository root:
+Install its dependencies:
 
 ```bash
 python -m pip install -r Localhost/requirements.txt
 ```
 
-Python 3.9 or newer is recommended.
-
-### Start the document server
+Start the local server:
 
 ```bash
 cd Localhost
 python app.py
 ```
 
-The server listens on `http://127.0.0.1:8000`. The root endpoint serves `templates/root.html`, and numbered endpoints such as `/p1` and `/p802` serve their corresponding HTML templates. A page that does not exist returns HTTP 404.
+The application serves the HTML templates from its local endpoints. The exact routes and port are defined in `Localhost/app.py`.
 
-### Generate the local URL workbook
-
-In a second terminal, from the `Localhost/` directory:
+To generate a URL workbook:
 
 ```bash
 python generate_url_dataset.py
 ```
 
-This creates `local_document_urls.xls` with a `links` column containing the 802 local document URLs.
-
-### Validate exact document matches
-
-With the Flask server running, execute:
+To run the maintained exact-match dataset validator (with the server running), use:
 
 ```bash
-python validate_document_dataset.py local_document_urls.xls
+python validate_document_dataset.py <dataset-workbook>
 ```
 
-The validator extracts paragraph text from each URL and compares the first 400 words by exact token sequence. It writes matching URL pairs to `res.txt`, replacing any previous report. Optional settings are available:
-
-```bash
-python validate_document_dataset.py local_document_urls.xls --word-limit 400 --timeout 15 --output res.txt
-```
-
-This utility is an exact-prefix dataset check; it is not either of the repository's NDD-1 or NDD-3 similarity algorithms. Invalid URLs, failed HTTP requests, and documents with no extractable paragraph text are reported as errors rather than treated as matching empty documents.
-
-### Run Localhost tests
-
-From the repository root:
+Run the Localhost tests from the repository root:
 
 ```bash
 python -m pytest Localhost/tests
 ```
 
-The tests cover the Flask root and numbered routes, missing-page responses, URL validation, empty document content, HTTP failures, and exact pair comparison.
+The validation utility checks exact extracted-text matches; it is not a replacement for either NDD algorithm. The historical validation notebook is retained separately from the maintained utility.
 
-### Historical validation notebook
+## Technology
 
-`Localhost/verification_of_datasets.ipynb` is retained as a historical research artifact. Its original implementation compares the first 2,000 words and has older request and output handling. It is not the maintained validator; use `validate_document_dataset.py` for the current workflow. The notebook has been kept unchanged to preserve the original experiment record.
+The project primarily uses Python and includes the following technologies across the research scripts and utilities:
 
-## Experimental Results
+- **Requests** and **BeautifulSoup** for HTTP retrieval and HTML parsing.
+- **NLTK** for English stop-word lists and Porter stemming.
+- **Pandas** and **NumPy** for tabular and numerical operations.
+- **xlwt / xlrd / openpyxl** for Excel workbook input/output, depending on the script and workbook format.
+- **Flask** for the local HTML document server.
+- **Jupyter Notebook** for interactive research experiments.
 
-The repository contains experimental outputs, including:
+Install dependencies appropriate to the script being run. The repository does not yet provide one consolidated dependency specification for every historical experiment.
 
-- Generated Excel spreadsheets containing document-pair comparisons.
-- Text files containing aggregate classification results.
-- Confusion matrix calculations and associated outputs.
-- Graph data used for comparative analysis.
+## Reproducibility and limitations
 
-The results can be used to examine the differences between NDD-1 and NDD-3 and the effects of stemming and unstemmed preprocessing.
+The original scripts have research-era assumptions, including interactive filename input, fixed output filenames, external URL requests, and dependencies on the current working directory. Some implementations also use Python's built-in `hash()`, whose values are not guaranteed to remain stable across separate Python processes.
 
-## Research References
+Before treating new runs as directly comparable with historical results:
+
+1. Record the dataset workbook and its version.
+2. Record whether the stemmed or unstemmed implementation was used.
+3. Capture the original result as a baseline.
+4. Make preprocessing or engineering corrections without changing the research scoring methodology.
+5. Rerun the experiment and document any output differences.
+
+Potential future work includes adding automated tests for preprocessing and scoring, improving HTTP error handling and timeouts, making input/output paths configurable, and validating evaluation ground truth. Any change to formulas, coefficients, weights, or classification thresholds requires a separate research-methodology decision.
+
+## Research references
 
 ### NDD-1
 
 *A Novel and Efficient Approach for Near Duplicate Page Detection in Web Crawling.*
 
-Published: April 2009.
-
 DOI: `10.1109/IADCC.2009.4809238`
 
-[Research paper reference](https://www.researchgate.net/publication/224398723)
+[Research paper](https://www.researchgate.net/publication/224398723)
 
 ### NDD-3
 
 *A Near-Duplicate Detection Algorithm to Facilitate Document Clustering.*
 
-Published: November 2014.
-
 DOI: `10.5121/ijdkp.2014.4604`
 
-[Research paper reference](https://www.researchgate.net/publication/276272813)
-
-## Limitations and Future Improvements
-
-The existing implementation was developed primarily for experimental and research purposes.
-
-Potential improvements include:
-
-- Refactoring repeated preprocessing and comparison logic.
-- Replacing hardcoded Flask routes with dynamic document routing.
-- Improving error handling and HTTP request timeouts.
-- Making dataset paths configurable.
-- Improving reproducibility of hash-based document representations.
-- Adding automated tests for preprocessing and similarity calculations.
-- Standardizing experimental result generation.
-- Improving scalability when comparing larger document collections.
+[Research paper](https://www.researchgate.net/publication/276272813)
 
 ## Acknowledgements
 
-This project was completed as a collaborative research effort by Ankit Kumar Singh and Aditya Singh.
+This project was completed as a collaborative research effort by Ankit Kumar Singh and Aditya Singh. The implementations are based on the research publications referenced above; the original research contributions belong to their respective authors.
 
-The implementations are based on the research publications referenced above. The original research contributions belong to their respective authors.
-
-The project is intended for educational and research purposes, including further investigation and improvements in near-duplicate web document detection.
+The repository is intended for educational and research use.
