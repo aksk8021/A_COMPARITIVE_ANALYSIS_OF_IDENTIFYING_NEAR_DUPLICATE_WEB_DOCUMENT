@@ -39,7 +39,7 @@ def test_empty_documents_return_zero_sum_without_crashing():
 def test_one_empty_document_keeps_unmatched_term_contributions():
     terms = [core.TermEntry(rank=1, word="alpha", count=10)]
     result = core.compute_pair_ssm(terms, [])
-    assert result.ssm == pytest.approx(16.0)
+    assert result.ssm == pytest.approx(16.0 / core.DEFAULT_TOP_N)
     assert result.sdt1_terms[0].score == pytest.approx(16.0)
     assert result.classification == "NDD"
 
