@@ -98,15 +98,17 @@ This allows the experimental results to be evaluated across different preprocess
 │
 ├── Localhost/
 │   ├── app.py
-│   ├── app01.py
-│   ├── exelwriter.py
-│   ├── pyvspy.py
-│   ├── verification_of_datasets.py
+│   ├── generate_url_dataset.py
+│   ├── validate_document_dataset.py
+│   ├── requirements.txt
+│   ├── verification_of_datasets.ipynb  # Historical validation notebook
+│   ├── tests/
+│   │   └── test_localhost.py
 │   └── templates/
 │       ├── root.html
 │       ├── p1.html
 │       ├── p2.html
-│       └── ...
+│       └── ... p802.html
 │
 ├── NEAR_DUPLICATE_DETECTION_FINAL/
 │   ├── ndd_1/
@@ -251,6 +253,69 @@ u100.xls
 NDD-1 can be executed similarly using its corresponding stemmed or unstemmed implementation.
 
 **Important:** The original scripts rely on particular working directories and dataset locations. The commands above illustrate the execution workflow; paths may need adjustment depending on where the files are stored.
+
+## Localhost Utilities
+
+The `Localhost/` directory provides a small Flask server for hosting the 802 HTML documents used by the research scripts. It also contains utilities to generate a URL workbook and check for exact matches in extracted paragraph text.
+
+### Install dependencies
+
+From the repository root:
+
+```bash
+python -m pip install -r Localhost/requirements.txt
+```
+
+Python 3.9 or newer is recommended.
+
+### Start the document server
+
+```bash
+cd Localhost
+python app.py
+```
+
+The server listens on `http://127.0.0.1:8000`. The root endpoint serves `templates/root.html`, and numbered endpoints such as `/p1` and `/p802` serve their corresponding HTML templates. A page that does not exist returns HTTP 404.
+
+### Generate the local URL workbook
+
+In a second terminal, from the `Localhost/` directory:
+
+```bash
+python generate_url_dataset.py
+```
+
+This creates `local_document_urls.xls` with a `links` column containing the 802 local document URLs.
+
+### Validate exact document matches
+
+With the Flask server running, execute:
+
+```bash
+python validate_document_dataset.py local_document_urls.xls
+```
+
+The validator extracts paragraph text from each URL and compares the first 400 words by exact token sequence. It writes matching URL pairs to `res.txt`, replacing any previous report. Optional settings are available:
+
+```bash
+python validate_document_dataset.py local_document_urls.xls --word-limit 400 --timeout 15 --output res.txt
+```
+
+This utility is an exact-prefix dataset check; it is not either of the repository's NDD-1 or NDD-3 similarity algorithms. Invalid URLs, failed HTTP requests, and documents with no extractable paragraph text are reported as errors rather than treated as matching empty documents.
+
+### Run Localhost tests
+
+From the repository root:
+
+```bash
+python -m pytest Localhost/tests
+```
+
+The tests cover the Flask root and numbered routes, missing-page responses, URL validation, empty document content, HTTP failures, and exact pair comparison.
+
+### Historical validation notebook
+
+`Localhost/verification_of_datasets.ipynb` is retained as a historical research artifact. Its original implementation compares the first 2,000 words and has older request and output handling. It is not the maintained validator; use `validate_document_dataset.py` for the current workflow. The notebook has been kept unchanged to preserve the original experiment record.
 
 ## Experimental Results
 
