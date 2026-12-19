@@ -35,7 +35,7 @@ def test_missing_document_route_returns_404(client):
     assert response.status_code == 404
 
 
-@pytest.mark.parametrize("url", ["", "   ", "ftp://example.com/page", "not-a-url", "http:///missing-host"])
+@pytest.mark.parametrize("url", ["", "   ", "ftp://example.com/page", "not-a-url", "http:///missing-host", "http://example.com:bad/path", "http://example.com/a b"])
 def test_validate_url_rejects_invalid_values(url):
     with pytest.raises(ValueError):
         validate_url(url)
