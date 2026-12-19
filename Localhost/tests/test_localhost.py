@@ -107,8 +107,11 @@ def test_load_urls_rejects_invalid_excel_url(monkeypatch, tmp_path: Path):
         lambda path: pd.DataFrame({"links": ["https://example.com/a", "bad-url"]}),
     )
 
+    excel_path = tmp_path / "urls.xlsx"
+    excel_path.touch()
+
     with pytest.raises(ValueError, match="Excel row 3"):
-        load_urls(tmp_path / "urls.xlsx")
+        load_urls(excel_path)
 
 
 def test_load_urls_requires_links_column(monkeypatch, tmp_path: Path):
@@ -119,5 +122,8 @@ def test_load_urls_requires_links_column(monkeypatch, tmp_path: Path):
         lambda path: pd.DataFrame({"url": ["https://example.com/a"]}),
     )
 
+    excel_path = tmp_path / "urls.xlsx"
+    excel_path.touch()
+
     with pytest.raises(ValueError, match="'links' column"):
-        load_urls(tmp_path / "urls.xlsx")
+        load_urls(excel_path)
