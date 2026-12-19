@@ -148,9 +148,18 @@ def test_asymmetric_similarity_is_preserved():
     )
 
 
-def test_two_empty_documents_raise_value_error():
-    with pytest.raises(ValueError, match="two empty documents"):
-        core.compute_similarity_percentage([], [])
+def test_two_empty_documents_have_zero_overlap():
+    assert core.compute_similarity_percentage([], []) == 0.0
+
+
+def test_compare_document_hashes_keeps_pairs_with_two_empty_documents():
+    results, unique_count, ndd_count, suspicious_count = core.compare_document_hashes(
+        [[], []], ["empty-1", "empty-2"]
+    )
+    assert len(results) == 1
+    assert results[0].similarity == 0.0
+    assert results[0].classification == "unique"
+    assert (unique_count, ndd_count, suspicious_count) == (1, 0, 0)
 
 
 @pytest.mark.parametrize(
