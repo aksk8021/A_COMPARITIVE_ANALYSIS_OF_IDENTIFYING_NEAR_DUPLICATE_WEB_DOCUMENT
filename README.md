@@ -50,7 +50,7 @@ This repository preserves research implementations and historical experiment art
 ├── archive/                    # Retained legacy dataset utilities/artifacts
 ├── graph/
 │   └── graph.xlsx
-├── Comparative_Analysis_Identifying_NDD.pdf
+├── Comparative_Analysis_of_Near_Duplicate_Web_Document_Detection.pdf
 └── README.md
 ```
 
