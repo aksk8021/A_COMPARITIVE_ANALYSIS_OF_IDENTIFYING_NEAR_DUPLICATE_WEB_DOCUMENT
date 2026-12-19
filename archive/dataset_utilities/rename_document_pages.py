@@ -9,9 +9,17 @@ from pathlib import Path
 def build_rename_plan(directory: Path, start: int, end: int, offset: int):
     if start <= 0 or end < start:
         raise ValueError("Page range must satisfy 1 <= start <= end.")
+    if offset <= 0:
+        raise ValueError("Offset must be greater than zero.")
 
-    plan = [(directory / f"p{page}.html", directory / f"p{page + offset}.html")
-            for page in range(start, end + 1)]
+    plan = [
+        (directory / f"p{page}.html", directory / f"p{page + offset}.html")
+        for page in range(start, end + 1)
+    ]
+    source_paths = {source.resolve() for source, _ in plan}
+    destination_paths = {destination.resolve() for _, destination in plan}
+    if source_paths & destination_paths:
+        raise ValueError("Source and destination ranges must not overlap.")
 
     missing = [source for source, _ in plan if not source.is_file()]
     if missing:
@@ -19,11 +27,7 @@ def build_rename_plan(directory: Path, start: int, end: int, offset: int):
             "Source files are missing: " + ", ".join(str(path) for path in missing)
         )
 
-    source_paths = {source.resolve() for source, _ in plan}
-    conflicts = [
-        destination for _, destination in plan
-        if destination.exists() and destination.resolve() not in source_paths
-    ]
+    conflicts = [destination for _, destination in plan if destination.exists()]
     if conflicts:
         raise FileExistsError(
             "Destination files already exist: "
@@ -69,7 +73,6 @@ def main():
             source.rename(destination)
             completed.append((source, destination))
     except OSError:
-        # Restore already-renamed files if a later operation fails.
         for source, destination in reversed(completed):
             if destination.exists() and not source.exists():
                 destination.rename(source)
